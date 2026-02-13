@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Details</title>
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --card: #111823;
+            --muted: #a8b3cf;
+            --text: #e6e9f0;
+            --accent: #6aa8ff;
+            --accent-2: #24d3ee;
+            --border: #1e293b;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 24px; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: radial-gradient(1200px 1200px at 10% 10%, rgba(36,211,238,0.06), transparent 60%),
+                        radial-gradient(1000px 1000px at 90% 30%, rgba(106,168,255,0.08), transparent 60%),
+                        var(--bg);
+            color: var(--text);
+        }
+        .container {
+            max-width: 980px; margin: 0 auto;
+        }
+        .card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.03);
+        }
+        .header { display: flex; gap: 20px; align-items: stretch; }
+        .image-wrap { width: 340px; min-height: 260px; border-radius: 12px; overflow: hidden; background: #0a0f17; border: 1px solid var(--border); }
+        .image-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .content { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .title { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; }
+        .subtitle { color: var(--muted); font-size: 14px; }
+        .price { margin-top: 8px; font-size: 20px; font-weight: 600; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--muted); }
+        .ok { color: var(--ok); }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+        .kv { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.01); }
+        .kv .k { color: var(--muted); font-size: 12px; }
+        .kv .v { margin-top: 2px; font-weight: 600; font-size: 14px; }
+        .section { margin-top: 18px; }
+        .variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .variant { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.01); }
+        .muted { color: var(--muted); }
+        .error { color: #ef4444; }
+        .loader { color: var(--muted); }
+        /* .api-url removed from UI per request */
+        .page-title { margin: 0 0 16px 0; font-size: 32px; font-weight: 800; letter-spacing: .2px; }
+        .title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn { appearance: none; border: 1px solid var(--border); background: rgba(255,255,255,0.02); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 12px; cursor: pointer; transition: transform .1s ease, background .2s ease, border-color .2s ease; }
+        .btn:hover { background: rgba(255,255,255,0.04); border-color: #2b3a55; }
+        .btn:active { transform: translateY(1px); }
+        .btn-ghost { background: transparent; }
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); margin: 12px 0; border: none; }
+        .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(16px); background: rgba(17,24,35,0.96); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; transition: all .25s ease; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        @media (max-width: 860px) {
+            .header { flex-direction: column; }
+            .image-wrap { width: 100%; min-height: 240px; }
+        }
+    </style>
+    <script>
+        function qp(name) { return new URLSearchParams(window.location.search).get(name); }
+
+        async function loadProduct() {
+            const container = document.getElementById('content');
+            const statusEl = document.getElementById('status');
+
+            const params = new URLSearchParams();
+            const itemId = qp('item_id');
+            const productId = qp('product_id');
+            const variantId = qp('variant_id');
+            if (itemId) params.set('item_id', itemId);
+            if (productId) params.set('product_id', productId);
+            if (variantId) params.set('variant_id', variantId);
+
+            if ([itemId, productId, variantId].every(v => !v)) {
+                statusEl.innerHTML = '<span class="error">Please provide one of: item_id, product_id, or variant_id in the URL. Example: /kirazee/consumer/product-details-page/?product_id=156638</span>';
+                return;
+            }
+
+            const base = window.location.origin;
+            const apiUrl = `${base}/kirazee/consumer/product-details/?${params.toString()}`;
+
+            try {
+                statusEl.textContent = 'Loading...';
+                const res = await fetch(apiUrl);
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error((data && (data.error || data.message)) || 'Failed to load');
+                }
+                statusEl.textContent = '';
+                renderDetails(data);
+            } catch (err) {
+                statusEl.innerHTML = `<span class="error">${(err && err.message) || 'Error'}</span>`;
+            }
+        }
+
+        function text(v){ return (v === null || v === undefined || v === '') ? '-' : v; }
+        function currency(n){ if(n===null||n===undefined||n==='') return '-'; const x=parseFloat(n); return isNaN(x)?'-':`₹ ${x.toFixed(2)}`; }
+        
+        function showToast(msg){ const t=document.getElementById('toast'); if(!t) return; t.textContent=msg; t.classList.add('show'); clearTimeout(window.__toastTimer); window.__toastTimer=setTimeout(()=>t.classList.remove('show'), 2000); }
+        function copyLink(){ const url=window.location.href; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(()=>showToast('Link copied')); } else { const el=document.createElement('textarea'); el.value=url; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el); showToast('Link copied'); } }
+        function shareProduct(){ const title=(document.querySelector('.title')&&document.querySelector('.title').textContent)||document.title||'Product Details'; const url=window.location.href; if(navigator.share){ navigator.share({ title, url }).catch(()=>{}); } else { copyLink(); } }
+        
+        function renderDetails(data) {
+            const item = data.item || {};
+            const isGrocery = data.source === 'grocery';
+
+            const img = item.image_url || '';
+            const title = item.name || 'Product';
+            const brand = item.brand_name || '';
+            const desc = item.description || '';
+            const priceMin = isGrocery ? currency(item.price_min) : currency(item.selling_price);
+            const priceMax = isGrocery ? currency(item.price_max) : null;
+
+            const kv = (k, v) => `
+                <div class="kv">
+                    <div class="k">${k}</div>
+                    <div class="v">${text(v)}</div>
+                </div>
+            `;
+
+            // Variants intentionally hidden per request
+
+            document.getElementById('content').innerHTML = `
+                <div class="card">
+                    <div class="header">
+                        <div class="image-wrap">
+                            ${img ? `<img src="${img}" alt="${title}" />` : ''}
+                        </div>
+                        <div class="content">
+                            <div class="title-row">
+                                <div>
+                                    <div class="title">${title}</div>
+                                    ${brand ? `<div class="subtitle">Brand: ${brand}</div>` : ''}
+                                </div>
+                                <div class="actions">
+                                    <button class="btn btn-ghost" onclick="shareProduct()">Share</button>
+                                    <button class="btn btn-ghost" onclick="copyLink()">Copy Link</button>
+                                </div>
+                            </div>
+                            <div class="price">
+                                ${priceMax && priceMax !== '-' && priceMax !== priceMin ? `${priceMin} - ${priceMax}` : `${priceMin}`}
+                            </div>
+                            <div class="section">
+                                ${item.business_name ? `<span class="badge">Business: ${item.business_name}</span>` : ''}
+                                ${item.rating ? `<span class="badge">Rating: ${item.rating}</span>` : ''}
+                                ${item.is_organic ? `<span class="badge ok">Organic</span>` : ''}
+                            </div>
+                            <div class="section">
+                                <div class="grid">
+                                    ${isGrocery ? `
+                                        ${kv('Product ID', item.product_id)}
+                                        ${kv('Category', item.category)}
+                                        ${kv('Sub Category', item.sub_category)}
+                                    ` : `
+                                        ${kv('Item ID', item.item_id)}
+                                        ${kv('Category', item.category)}
+                                        ${kv('Type', item.type)}
+                                        ${kv('GST %', item.gst_percentage)}
+                                    `}
+                                    
+                                    ${kv('Business Name', item.business_name)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="kv">
+                            <div class="k">Description</div>
+                            <div class="v" style="white-space: pre-wrap;">${text(desc)}</div>
+                        </div>
+                    </div>
+                    
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProduct);
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="page-title">Product Details</h1>
+        <div id="status" class="loader"></div>
+        <div id="content"></div>
+    </div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+</body>
+</html>
+
+

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Complete Your Payment - Kirazee</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- NOTE: This template is intentionally almost identical to order_payment.html.
+         The only behavioral difference is in the JS payment initiation logic at the bottom,
+         where we handle ICICI redirect responses from the backend instead of opening
+         Razorpay Checkout. -->
+    <style>
+        /* Copy of core styles from order_payment.html for consistent UI */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe0b3 25%, #ffcc80 50%, #f55d00 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .payment-container {
+            background: #ffffff;
+            border-radius: 16px;
+            border-top: 4px solid #f55d00;
+            max-width: 400px;
+            width: 100%;
+            padding: 40px 32px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            animation: slideInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .payment-container.error-state {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        .payment-status {
+            margin-bottom: 40px;
+        }
+
+        .status-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1e293b;
+            letter-spacing: -0.5px;
+        }
+
+        .status-message {
+            font-size: 16px;
+            color: #334155;
+            line-height: 1.5;
+            font-weight: 400;
+            margin-bottom: 32px;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 280px;
+            height: 4px;
+            background: #F4F4F8;
+            border-radius: 2px;
+            margin: 24px auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 60%;
+            background: linear-gradient(90deg, #f55d00, #ff8a00);
+            border-radius: 2px;
+            animation: progressMove 2s ease-in-out infinite;
+        }
+
+        @keyframes progressMove {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .progress-dots .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(74, 144, 226, 0.3);
+            animation: dotPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% {
+                background: rgba(74, 144, 226, 0.3);
+                transform: scale(1);
+            }
+            50% {
+                background: #f55d00;
+                transform: scale(1.2);
+            }
+        }
+
+        .warning-message {
+            background: transparent;
+            color: #475569;
+            padding: 0;
+            border: none;
+            margin: 16px auto 0;
+            font-size: 14px;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        .security-info {
+            font-size: 14px;
+            color: #f55d00;
+            margin-top: 24px;
+            padding: 12px 16px;
+            background: rgba(245, 93, 0, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(245, 93, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .payment-options {
+            margin: 24px 0;
+            text-align: left;
+            background: rgba(245, 93, 0, 0.05);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .payment-options h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .payment-option:last-child {
+            border-bottom: none;
+        }
+
+        .payment-option-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .payment-option-details {
+            flex: 1;
+        }
+
+        .payment-option-name {
+            font-weight: 500;
+            color: #1e293b;
+            margin-bottom: 2px;
+        }
+
+        .payment-option-desc {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.05);
+            color: #dc2626;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            border-left: 4px solid #ef4444;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div id="payment-status" class="payment-status">
+            <h2 class="status-title">Setting up Payment</h2>
+            <p class="status-message">Connecting to ICICI payment gateway with multiple payment options...</p>
+
+            <div class="progress-bar"></div>
+
+            <div class="progress-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+
+            <div class="warning-message">
+                Do not close this window or refresh page
+            </div>
+        </div>
+
+        <div class="security-info">
+            Your payment is secured with 256-bit SSL encryption
+        </div>
+    </div>
+
+    <script>
+        // NOTE: This script intentionally reuses the same backend API endpoints
+        // as order_payment.html. The difference is that when the backend
+        // responds with gateway = 'icici' and action = 'REDIRECT', we perform
+        // a browser redirect/POST to the ICICI URL using the provided payload.
+
+        // Platform Detection (copied from Razorpay template)
+        function detectPlatform() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const platformParam = urlParams.get('platform');
+
+            if (platformParam === 'android' || platformParam === 'webview') {
+                return 'android';
+            }
+
+            const userAgent = navigator.userAgent.toLowerCase();
+            const isAndroidWebView = userAgent.includes('wv') ||
+                (userAgent.includes('version') && userAgent.includes('chrome') && userAgent.includes('mobile')) ||
+                window.AndroidInterface !== undefined ||
+                (window.webkit && window.webkit.messageHandlers !== undefined);
+
+            return isAndroidWebView ? 'android' : 'web';
+        }
+
+        const BASE_URL = window.location.protocol + '//' + window.location.host;
+        const PLATFORM = detectPlatform();
+
+        const CONFIG = {
+            PAYMENT_INITIATE_URL: BASE_URL + '/kirazee/consumer/payment/initiate/',
+            PAYMENT_SUCCESS_URL: BASE_URL + '/kirazee/consumer/payment/success-page/',
+            PAYMENT_FAILURE_URL: BASE_URL + '/kirazee/consumer/payment/failure-page/',
+            ORDERS_URL: BASE_URL + '/kirazee/consumer/orders/',
+            PLATFORM: PLATFORM
+        };
+
+        const paymentStatus = document.getElementById('payment-status');
+
+        function updateStatus(title, message, isSuccess = false) {
+            const statusTitle = paymentStatus.querySelector('.status-title');
+            const statusMessage = paymentStatus.querySelector('.status-message');
+            if (statusTitle) statusTitle.textContent = title;
+            if (statusMessage) statusMessage.textContent = message;
+            
+            // If payment is successful, show success UI
+            if (isSuccess) {
+                paymentStatus.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div style="font-size: 48px; color: #10b981; margin-bottom: 16px;">✅</div>
+                        <h2 class="status-title" style="color: #10b981;">Payment Successful!</h2>
+                        <p class="status-message">Your payment has been processed successfully.</p>
+                        <div style="margin-top: 24px;">
+                            <a href="${CONFIG.ORDERS_URL}" style="display: inline-block; background: #f55d00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500;">
+                                View Your Orders
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function showError(message) {
+            paymentStatus.innerHTML = '';
+            document.querySelector('.payment-container').classList.add('error-state');
+
+            const errorContainer = document.createElement('div');
+            errorContainer.className = 'error-container';
+
+            const errorTitle = document.createElement('h2');
+            errorTitle.className = 'status-title';
+            errorTitle.textContent = 'Payment Failed';
+
+            const errorMessage = document.createElement('p');
+            errorMessage.className = 'status-message';
+            errorMessage.textContent = message || 'Payment could not be initiated. Please try again.';
+
+            errorContainer.appendChild(errorTitle);
+            errorContainer.appendChild(errorMessage);
+
+            paymentStatus.appendChild(errorContainer);
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Helper to redirect to ICICI hosted payment page using redirectURI and tranCtx
+        function redirectToIcici(url, tranCtx) {
+            try {
+                if (!url || !tranCtx) {
+                    showError('Payment gateway response is incomplete. Please contact support.');
+                    return;
+                }
+
+                const separator = url.includes('?') ? '&' : '?';
+                const finalUrl = `${url}${separator}tranCtx=${encodeURIComponent(tranCtx)}`;
+                window.location.href = finalUrl;
+            } catch (err) {
+                console.error('ICICI redirect error:', err);
+                showError('Failed to redirect to bank. Please try again.');
+            }
+        }
+
+        async function initiatePaymentOnServer(orderId) {
+            try {
+                updateStatus('Connecting to Payment Gateway', 'Setting up your secure payment...');
+
+                const response = await fetch(CONFIG.PAYMENT_INITIATE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken') || 'dummy-token'
+                    },
+                    body: JSON.stringify({ order_id: parseInt(orderId), platform: CONFIG.PLATFORM })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Server error: ' + response.status);
+                }
+
+                const result = await response.json();
+
+                if (result.status !== 'success') {
+                    showError(result.message || 'Failed to initialize payment');
+                    return;
+                }
+
+                // If backend responded with ICICI redirect metadata, use it
+                if (result.gateway === 'icici' && result.action === 'REDIRECT' && result.data) {
+                    updateStatus('Redirecting...', 'Taking you to your bank to complete the payment...');
+
+                    const url = result.data.url;
+                    const tranCtx = result.data.tranCtx;
+
+                    // Small delay for UX, then redirect/POST to ICICI
+                    setTimeout(() => {
+                        redirectToIcici(url, tranCtx);
+                    }, 800);
+                    return;
+                }
+
+                // Fallback: if gateway is Razorpay, this page can still work like the original
+                if (result.data && result.data.key && result.data.order_id) {
+                    updateStatus('Opening Payment Gateway', 'Redirecting to secure payment...');
+                    // In case someone hits this template with a Razorpay-configured business,
+                    // just bounce them back to the standard Razorpay payment page.
+                    const params = new URLSearchParams(window.location.search);
+                    window.location.href = BASE_URL + '/kirazee/consumer/payment/?' + params.toString();
+                    return;
+                }
+
+                showError('Unsupported payment response from server.');
+            } catch (error) {
+                console.error('Payment initiation error:', error);
+                showError('Unable to connect to payment server. Please check your internet connection and try again.');
+            }
+        }
+
+        // Check if payment was successful (URL parameter)
+        function checkPaymentSuccess() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const success = urlParams.get('success');
+            const paymentId = urlParams.get('payment_id');
+            
+            if (success === 'true' && paymentId) {
+                updateStatus(
+                    'Payment Successful!', 
+                    'Your payment has been processed successfully.',
+                    true
+                );
+                return true;
+            }
+            return false;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // First check if payment was successful
+            if (checkPaymentSuccess()) {
+                return; // Don't initiate payment again
+            }
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('order_id');
+
+            if (!orderId) {
+                showError('Order ID is missing. Please try again from your orders page.');
+                return;
+            }
+
+            initiatePaymentOnServer(orderId);
+        });
+    </script>
+</body>
+</html>

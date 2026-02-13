@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Successful</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: #f0fdf4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .success-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 400px;
+            padding: 32px;
+            text-align: center;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background-color: #10b981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        
+        .success-icon svg {
+            width: 40px;
+            height: 40px;
+            stroke: white;
+        }
+        
+        .success-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .success-message {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 24px;
+        }
+        
+        .payment-details {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .detail-label {
+            color: #64748b;
+        }
+        
+        .detail-value {
+            color: #1e293b;
+            font-weight: 500;
+        }
+        
+        .continue-button {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .continue-button:hover {
+            background-color: #059669;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </div>
+        
+        <h1 class="success-title">Payment Successful!</h1>
+        <p class="success-message">Your payment has been processed successfully.</p>
+        
+        <button class="continue-button" onclick="handleContinue()">Continue</button>
+    </div>
+
+    <script>
+        // Extract URL parameters
+        function getUrlParameter(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+        
+        // Get payment details from URL
+        const paymentId = getUrlParameter('razorpay_payment_id') || getUrlParameter('payment_id');
+        const amount = getUrlParameter('amount') || '{{ amount|default:"0" }}';
+        const businessId = getUrlParameter('business_id') || '{{ business_id|default:"" }}';
+        
+        // Update payment details
+        if (paymentId) {
+            document.getElementById('payment-id').textContent = paymentId;
+        }
+        if (amount) {
+            document.getElementById('payment-amount').textContent = '₹' + amount;
+        }
+        if (businessId) {
+            document.getElementById('business-id').textContent = businessId;
+        }
+        
+        // Android callback
+        function handleContinue() {
+            console.log('Continue button clicked');
+            
+            // Send callback to Android
+            if (window.androidInterface && typeof window.androidInterface.onPaymentResult === 'function') {
+                try {
+                    window.androidInterface.onPaymentResult('success', paymentId || 'success');
+                    console.log('Android success callback sent');
+                } catch (e) {
+                    console.error('Error calling Android interface:', e);
+                }
+            } else if (window.AndroidInterface && typeof window.AndroidInterface.onPaymentResult === 'function') {
+                try {
+                    window.AndroidInterface.onPaymentResult('success', paymentId || 'success');
+                    console.log('Android success callback sent');
+                } catch (e) {
+                    console.error('Error calling Android interface:', e);
+                }
+            } else {
+                console.warn('Android interface not found');
+                // Fallback for web browsers
+                window.close();
+                // If window.close() doesn't work, redirect to a safe page
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1000);
+            }
+        }
+        
+        // Auto-trigger callback after a short delay for WebView
+        setTimeout(() => {
+            if (window.androidInterface || window.AndroidInterface || window.webkit) {
+                handleContinue();
+            }
+        }, 2000);
+        
+        // Log for debugging
+        console.log('Payment success page loaded');
+        console.log('Payment ID:', paymentId);
+        console.log('Amount:', amount);
+        console.log('Business ID:', businessId);
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirazee Admin Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <style>
+        /* Loading styles */
+        .app-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .loading-subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        
+        /* Reset styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+        }
+    </style>
+  <script type="module" crossorigin src="/assets/index-BWUelHTW.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-D3F3s8fL.js">
+  <link rel="modulepreload" crossorigin href="/assets/antd-DOn5zK9Z.js">
+  <link rel="modulepreload" crossorigin href="/assets/icons-DNPHRfnX.js">
+  <link rel="modulepreload" crossorigin href="/assets/charts-Cb89PdoL.js">
+  <link rel="modulepreload" crossorigin href="/assets/utils-ngrFHoWO.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-Cikune49.css">
+</head>
+<body>
+    <div id="root">
+        <!-- Fallback loading screen -->
+        <div class="app-loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Kirazee Admin</div>
+            <div class="loading-subtitle">Loading dashboard...</div>
+        </div>
+    </div>
+</body>
+</html>

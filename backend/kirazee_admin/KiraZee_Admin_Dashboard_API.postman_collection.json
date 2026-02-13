@@ -1,0 +1,331 @@
+{
+	"info": {
+		"_postman_id": "kirazee-admin-dashboard-api",
+		"name": "Kirazee Admin Dashboard API",
+		"description": "Comprehensive collection for testing Kirazee Admin Dashboard services",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://dev-kirazee.zdotapps.in",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Business Management",
+			"item": [
+				{
+					"name": "List All Businesses (Comprehensive)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/businesses?page=1&limit=5&status=active",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "businesses"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "5",
+									"description": "Items per page (default: 20, max: 100)"
+								},
+								{
+									"key": "status",
+									"value": "active",
+									"description": "Filter by status (active/inactive)"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "List All Businesses (Simple)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/businesses-simple?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "businesses-simple"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Business Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"new_status\": \"Inactive\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/businesses/KIR147712008250306/status/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "businesses", "KIR147712008250306", "status", ""]
+						}
+					}
+				},
+				{
+					"name": "Update Business Payment Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"new_payment_status\": \"Paid\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/businesses/KIR147712008250306/payment-status/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "businesses", "KIR147712008250306", "payment-status", ""]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Order Management",
+			"item": [
+				{
+					"name": "List All Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/orders?page=1&limit=10&status=confirmed",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "orders"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "confirmed"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Order Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"new_status\": \"out_for_delivery\",\n  \"order_system\": \"standard\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/orders/1001/status/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "orders", "1001", "status", ""]
+						}
+					}
+				},
+				{
+					"name": "Assign Delivery Partner",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"delivery_partner_id\": 14771,\n  \"order_system\": \"standard\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/orders/1001/assign-delivery/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "orders", "1001", "assign-delivery", ""]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Delivery Provider Management",
+			"item": [
+				{
+					"name": "List All Delivery Providers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/delivery-providers?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "delivery-providers"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Delivery Provider Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/delivery-providers/14771/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "delivery-providers", "14771", ""]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Analytics & Reporting",
+			"item": [
+				{
+					"name": "Dashboard Summary (All KPIs)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/dashboard/summary",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "dashboard", "summary"]
+						},
+						"description": "Comprehensive dashboard summary with all KPIs, business stats, delivery fleet stats, and recent orders in a single API call. Perfect for main admin dashboard view."
+					}
+				},
+				{
+					"name": "Business Performance Analytics",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/analytics/businesses?date_from=2025-09-01&date_to=2025-09-26&business_type=R02",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "analytics", "businesses"],
+							"query": [
+								{
+									"key": "date_from",
+									"value": "2025-09-01",
+									"description": "Start date (YYYY-MM-DD)"
+								},
+								{
+									"key": "date_to",
+									"value": "2025-09-26",
+									"description": "End date (YYYY-MM-DD)"
+								},
+								{
+									"key": "business_type",
+									"value": "R02",
+									"description": "Business type filter"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Testing & Debugging",
+			"item": [
+				{
+					"name": "Admin Test Endpoint",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/admin/test/",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "admin", "test", ""]
+						}
+					}
+				}
+			]
+		}
+	]
+}

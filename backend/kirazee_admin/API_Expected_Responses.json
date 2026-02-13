@@ -1,0 +1,467 @@
+{
+  "kirazee_admin_api_expected_responses": {
+    "business_management": {
+      "list_businesses_comprehensive": {
+        "endpoint": "GET /api/v1/admin/businesses?limit=1",
+        "expected_response": {
+          "success": true,
+          "message": "Business data retrieved successfully",
+          "pagination": {
+            "total_businesses": 9,
+            "current_page": 1,
+            "per_page": 1,
+            "total_pages": 9,
+            "has_next_page": true,
+            "has_prev_page": false
+          },
+          "businesses": [
+            {
+              "business_id": "KIR1477220250826162337",
+              "level": "master",
+              "master": null,
+              "businessName": "RK Supermarket",
+              "businessType": "R01",
+              "business_type_name": "Retail_and_Wholesale",
+              "businessCategory": "Grocery",
+              "businessEmail": "teamkirazee@gmail.com",
+              "businessNumber": "7075787677",
+              "businessWhatsapp": "7075787677",
+              "description": "Fresh groceries and daily essentials",
+              "logo": "/media/business_logos/rk_logo.jpg",
+              "banner": "/media/business_banners/rk_banner.jpg",
+              "business_licence": "BL123456789",
+              "business_features": ["delivery", "pickup", "online_payment"],
+              "business_hours": {"monday": "9:00-21:00", "sunday": "10:00-20:00"},
+              "gst_num": "29ABCDE1234F1Z5",
+              "currency": "INR",
+              "location": "Tirupati, Andhra Pradesh",
+              "address": "Trunk Road Srikalahastri Road Tirupathi Road",
+              "landmark": "Near Bus Stand",
+              "city": "Tirupati",
+              "state": "Andhra Pradesh",
+              "pincode": "517501",
+              "contact_support": "support@rksupermarket.com",
+              "contact_mobile": "7075787677",
+              "website_url": "https://rksupermarket.com",
+              "verification_status": "Verified",
+              "status": "Active",
+              "payment_status": "Paid",
+              "latitude": 13.6288,
+              "longitude": 79.4192,
+              "created_at": "2025-08-26T16:23:38",
+              "updated_at": "2025-09-26T10:30:00",
+              "owner_details": {
+                "first_name": "Rajesh",
+                "last_name": "Kumar",
+                "display_name": "Rajesh Kumar",
+                "mobile": "7075787677",
+                "email": "teamkirazee@gmail.com",
+                "date_of_birth": "1985-05-15",
+                "user_mode": "business",
+                "profile_url": "/media/profiles/rajesh.jpg",
+                "pan": "ABCDE1234F",
+                "aadhaar": "1234-5678-9012",
+                "personal_mobile": "9876543210"
+              },
+              "financial_details": {
+                "business_owner_pan": "ABCDE1234F",
+                "gstin": "29ABCDE1234F1Z5",
+                "ifsc_code": "SBIN0001234",
+                "account_number": "12345678901234",
+                "razor_pay_key_id": "rzp_test_1234567890",
+                "fssai_certification_number": "12345678901234"
+              },
+              "analytics": {
+                "total_orders": 3,
+                "total_revenue": 234.6,
+                "completed_orders": 2,
+                "cancelled_orders": 0,
+                "total_payments_received": 5,
+                "successful_payments": 3,
+                "completion_rate": 66.67,
+                "cancellation_rate": 0.0,
+                "payment_success_rate": 60.0
+              }
+            }
+          ]
+        }
+      },
+      "list_businesses_simple": {
+        "endpoint": "GET /api/v1/admin/businesses-simple?limit=2",
+        "expected_response": {
+          "success": true,
+          "message": "Business data retrieved successfully",
+          "pagination": {
+            "total_businesses": 9,
+            "current_page": 1,
+            "per_page": 2,
+            "total_pages": 5,
+            "has_next_page": true,
+            "has_prev_page": false
+          },
+          "businesses": [
+            {
+              "business_id": "KIR1478320250913104807",
+              "businessName": "Dhanush Super Mart",
+              "businessType": "R01",
+              "businessCategory": "Grocery",
+              "businessEmail": "dhanushmart@gmail.com",
+              "businessNumber": "9640494169",
+              "address": "H26F+M95, Sri City, Andhra Pradesh 524401",
+              "city": "Sri City",
+              "state": "Andhra Pradesh",
+              "status": "Inactive",
+              "payment_status": "Pending",
+              "created_at": "2025-09-13T10:48:08",
+              "level": "master",
+              "master": null
+            },
+            {
+              "business_id": "KIR1477220250826162337",
+              "businessName": "RK Supermarket",
+              "businessType": "R01",
+              "businessCategory": "Grocery",
+              "businessEmail": "teamkirazee@gmail.com",
+              "businessNumber": "7075787677",
+              "address": "Trunk Road Srikalahastri Road Tirupathi Road",
+              "city": "Tirupati",
+              "state": "Andhra Pradesh",
+              "status": "Active",
+              "payment_status": "Paid",
+              "created_at": "2025-08-26T16:23:38",
+              "level": "master",
+              "master": null
+            }
+          ]
+        }
+      },
+      "update_business_status": {
+        "endpoint": "PATCH /api/v1/admin/businesses/KIR147712008250306/status/",
+        "request_body": {
+          "new_status": "Inactive"
+        },
+        "expected_response": {
+          "success": true,
+          "message": "Business status updated successfully",
+          "business_id": "KIR147712008250306",
+          "business_name": "FUSION STREAT",
+          "current_status": "Inactive"
+        }
+      },
+      "update_payment_status": {
+        "endpoint": "PATCH /api/v1/admin/businesses/KIR147712008250306/payment-status/",
+        "request_body": {
+          "new_payment_status": "Paid"
+        },
+        "expected_response": {
+          "success": true,
+          "message": "Payment status updated successfully",
+          "business_id": "KIR147712008250306",
+          "business_name": "FUSION STREAT",
+          "current_payment_status": "Paid"
+        }
+      }
+    },
+    "order_management": {
+      "list_orders": {
+        "endpoint": "GET /api/v1/admin/orders?limit=5",
+        "expected_response": {
+          "success": true,
+          "message": "Orders retrieved successfully",
+          "pagination": {
+            "total_orders": 25,
+            "current_page": 1,
+            "per_page": 5,
+            "total_pages": 5,
+            "has_next_page": true,
+            "has_prev_page": false
+          },
+          "orders": [
+            {
+              "order_system": "standard",
+              "order_id": 1001,
+              "order_number": "ORD-1001-2025",
+              "status": "confirmed",
+              "order_type": "delivery",
+              "total_amount": 350.50,
+              "created_at": "2025-09-26T14:30:00Z",
+              "business_id": "KIR147712008250306",
+              "business_name": "FUSION STREAT",
+              "customer_name": "John Doe",
+              "customer_phone": "+1234567890",
+              "delivery_partner_name": "Mike Wilson"
+            },
+            {
+              "order_system": "grocery",
+              "order_id": 2001,
+              "order_number": "GRO-2001",
+              "status": "packed",
+              "order_type": "delivery",
+              "total_amount": 125.75,
+              "created_at": "2025-09-26T15:15:00Z",
+              "business_id": "KIR1477220250826162337",
+              "business_name": "RK Supermarket",
+              "customer_name": "Jane Smith",
+              "customer_phone": "+0987654321",
+              "delivery_partner_name": null
+            }
+          ]
+        }
+      },
+      "update_order_status": {
+        "endpoint": "PATCH /api/v1/admin/orders/1001/status/",
+        "request_body": {
+          "new_status": "out_for_delivery",
+          "order_system": "standard"
+        },
+        "expected_response": {
+          "success": true,
+          "message": "Order status updated successfully",
+          "order_id": 1001,
+          "order_system": "standard",
+          "previous_status": "ready",
+          "current_status": "out_for_delivery"
+        }
+      },
+      "assign_delivery_partner": {
+        "endpoint": "POST /api/v1/admin/orders/1001/assign-delivery/",
+        "request_body": {
+          "delivery_partner_id": 14771,
+          "order_system": "standard"
+        },
+        "expected_response": {
+          "success": true,
+          "message": "Delivery partner assigned successfully",
+          "order_id": 1001,
+          "order_system": "standard",
+          "delivery_partner_id": 14771,
+          "delivery_partner_name": "Mike Wilson",
+          "order_status": "assigned"
+        }
+      }
+    },
+    "delivery_provider_management": {
+      "list_providers": {
+        "endpoint": "GET /api/v1/admin/delivery-providers?limit=5",
+        "expected_response": {
+          "success": true,
+          "message": "Delivery providers retrieved successfully",
+          "pagination": {
+            "total_providers": 15,
+            "current_page": 1,
+            "per_page": 5,
+            "total_pages": 3,
+            "has_next_page": true,
+            "has_prev_page": false
+          },
+          "providers": [
+            {
+              "provider_id": 14771,
+              "name": "Mike Wilson",
+              "phone": "+1234567890",
+              "email": "mike@example.com",
+              "delivery_phone": "+1234567890",
+              "vehicle_type": "motorcycle",
+              "registered_at": "2025-08-15T10:30:00Z",
+              "total_deliveries": 156,
+              "completed_deliveries": 142,
+              "status": "Available"
+            },
+            {
+              "provider_id": 14772,
+              "name": "Sarah Johnson",
+              "phone": "+1234567891",
+              "email": "sarah@example.com",
+              "delivery_phone": "+1234567891",
+              "vehicle_type": "bicycle",
+              "registered_at": "2025-08-20T09:15:00Z",
+              "total_deliveries": 89,
+              "completed_deliveries": 85,
+              "status": "Busy"
+            }
+          ]
+        }
+      },
+      "get_provider_details": {
+        "endpoint": "GET /api/v1/admin/delivery-providers/14771/",
+        "expected_response": {
+          "success": true,
+          "message": "Delivery provider details retrieved successfully",
+          "provider": {
+            "provider_id": 14771,
+            "display_name": "Mike Wilson",
+            "first_name": "Mike",
+            "last_name": "Wilson",
+            "mobile_number": "+1234567890",
+            "email": "mike@example.com",
+            "delivery_phone": "+1234567890",
+            "vehicle_type": "motorcycle",
+            "license_number": "DL123456789",
+            "status": "Active",
+            "created_at": "2025-08-15T10:30:00Z",
+            "updated_at": "2025-09-26T12:00:00Z"
+          }
+        }
+      }
+    },
+    "analytics_reporting": {
+      "business_analytics": {
+        "endpoint": "GET /api/v1/admin/analytics/businesses?date_from=2025-09-01&date_to=2025-09-26",
+        "expected_response": {
+          "success": true,
+          "message": "Business analytics retrieved successfully",
+          "analytics_period": {
+            "date_from": "2025-09-01",
+            "date_to": "2025-09-26",
+            "business_type_filter": null
+          },
+          "platform_summary": {
+            "total_businesses": 9,
+            "active_businesses": 8,
+            "paid_businesses": 2,
+            "total_orders": 7,
+            "total_gmv": 714.6,
+            "total_revenue": 714.6,
+            "platform_aov": 102.09,
+            "unique_customers": 4
+          },
+          "business_performance": [
+            {
+              "business_id": "KIR147712008250351",
+              "business_name": "DILLI GALLI",
+              "business_type": "R02",
+              "business_type_name": "Food_and_Beverage",
+              "business_category": "Restaurant",
+              "level": "sub",
+              "master": "KIR147712008250306",
+              "city": "Sri City",
+              "state": "Andhra Pradesh",
+              "revenue_metrics": {
+                "total_orders": 1,
+                "gross_merchandise_value": 0.0,
+                "total_revenue": 0.0,
+                "average_order_value": 0.0,
+                "total_discounts": 0.0,
+                "total_wallet_savings": 0.0
+              },
+              "order_status_breakdown": {
+                "pending": 0,
+                "confirmed": 0,
+                "preparing": 0,
+                "ready": 0,
+                "out_for_delivery": 0,
+                "completed": 1,
+                "cancelled": 0
+              },
+              "order_type_breakdown": {
+                "delivery": 1,
+                "pickup": 0,
+                "dine_in": 0
+              },
+              "performance_metrics": {
+                "completion_rate": 100.0,
+                "cancellation_rate": 0.0
+              },
+              "business_registration_date": "2025-08-20T10:23:55",
+              "business_status": "Active",
+              "payment_status": "Pending"
+            }
+          ],
+          "item_performance": [
+            {
+              "menu_item_id": 123,
+              "item_name": "Chicken Biryani",
+              "category": "Main Course",
+              "price": 250.0,
+              "business_id": "KIR147712008250351",
+              "business_name": "DILLI GALLI",
+              "business_type": "R02",
+              "sales_metrics": {
+                "total_quantity_sold": 15,
+                "total_orders_with_item": 8,
+                "total_item_revenue": 3750.0,
+                "average_selling_price": 250.0,
+                "overall_rank": 1,
+                "rank_in_category": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "testing_debugging": {
+      "admin_test": {
+        "endpoint": "GET /api/v1/admin/test/",
+        "expected_response": {
+          "success": true,
+          "message": "Admin test endpoint working",
+          "total_businesses": 9
+        }
+      }
+    }
+  },
+  "parameter_descriptions": {
+    "business_management": {
+      "list_businesses": {
+        "page": "Page number for pagination (default: 1)",
+        "limit": "Number of items per page (default: 20, max: 100)",
+        "status": "Filter by business status: 'active' or 'inactive'",
+        "business_type": "Filter by business type code (e.g., 'R01', 'R02')",
+        "search": "Search businesses by name (partial match)"
+      },
+      "update_status": {
+        "new_status": "Business status: 'Active' or 'Inactive'"
+      },
+      "update_payment_status": {
+        "new_payment_status": "Payment status: 'Paid' or 'Pending'"
+      }
+    },
+    "order_management": {
+      "list_orders": {
+        "page": "Page number for pagination",
+        "limit": "Number of items per page",
+        "status": "Filter by order status (pending, confirmed, ready, etc.)",
+        "order_type": "Filter by order type (delivery, pickup, dine_in)",
+        "business_id": "Filter by specific business ID"
+      },
+      "update_order_status": {
+        "new_status": "New order status (pending, confirmed, preparing, ready, assigned, picked_up, travelling, out_for_delivery, delivered, completed, cancelled)",
+        "order_system": "Order system type: 'standard' or 'grocery'"
+      },
+      "assign_delivery": {
+        "delivery_partner_id": "ID of the delivery partner to assign",
+        "order_system": "Order system type: 'standard' or 'grocery'"
+      }
+    },
+    "analytics": {
+      "business_analytics": {
+        "date_from": "Start date for analytics in YYYY-MM-DD format",
+        "date_to": "End date for analytics in YYYY-MM-DD format",
+        "business_type": "Filter analytics by business type code"
+      }
+    }
+  },
+  "usage_instructions": {
+    "import_to_postman": [
+      "1. Open Postman application",
+      "2. Click 'Import' button",
+      "3. Select 'Upload Files' tab",
+      "4. Choose the Kirazee_Admin_Dashboard_API.postman_collection.json file",
+      "5. Click 'Import' to add the collection to your workspace"
+    ],
+    "environment_setup": [
+      "1. Create a new environment in Postman",
+      "2. Add variable 'base_url' with value 'https://dev-kirazee.zdotapps.in'",
+      "3. Select this environment before running requests"
+    ],
+    "testing_workflow": [
+      "1. Start with the 'Admin Test Endpoint' to verify connectivity",
+      "2. Test 'List All Businesses (Simple)' for basic functionality",
+      "3. Try 'List All Businesses (Comprehensive)' for full data",
+      "4. Test business status and payment updates",
+      "5. Explore order management endpoints",
+      "6. Test delivery provider management",
+      "7. Try analytics endpoints for Power BI data"
+    ]
+  }
+}
